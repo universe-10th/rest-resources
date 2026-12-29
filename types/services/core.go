@@ -1346,6 +1346,10 @@ func (v allowedListValidator) IsContainsCheckable(field string) bool {
 	return v.isAllowed(field)
 }
 
+func (v allowedListValidator) IsIContainsCheckable(field string) bool {
+	return v.isAllowed(field)
+}
+
 func (v allowedListValidator) IsSortable(field string, _ types.OrderType) bool {
 	return v.isAllowed(field)
 }

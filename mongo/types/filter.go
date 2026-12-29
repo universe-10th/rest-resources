@@ -80,6 +80,11 @@ func (v FilterValidator) IsContainsCheckable(filter string) bool {
 	return dereferenceType(field.Type).Kind() == reflect.String
 }
 
+// IsIContainsCheckable reports whether filter is a string field (case-insensitive).
+func (v FilterValidator) IsIContainsCheckable(filter string) bool {
+	return v.IsContainsCheckable(filter)
+}
+
 // FilterSerializer serializes parsed filters into MongoDB BSON filters.
 type FilterSerializer struct {
 	mapping *resourcetypes.FieldsMapping
@@ -148,6 +153,14 @@ func (s FilterSerializer) Serialize(filter resourcetypes.FilterExpression) bson.
 
 		value, _ := filter.Value.(string)
 		return bson.M{storageName: bson.M{"$regex": regexp.QuoteMeta(value)}}
+	case resourcetypes.FilterIContains:
+		storageName := resourcetypes.StorageForJSON(s.mapping, filter.Field)
+		if storageName == "" {
+			return bson.M{}
+		}
+
+		value, _ := filter.Value.(string)
+		return bson.M{storageName: bson.M{"$regex": regexp.QuoteMeta(value), "$options": "i"}}
 	default:
 		return bson.M{}
 	}

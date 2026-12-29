@@ -41,10 +41,14 @@ Comparison:
 {"price":{"$gte":10}}
 ```
 
-Text containment:
+Text containment (case-sensitive and case-insensitive):
 
 ```json
 {"name":{"$contains":"main"}}
+```
+
+```json
+{"name":{"$icontains":"main"}}
 ```
 
 Null check:
@@ -70,6 +74,7 @@ The parser supports:
 - `$null`
 - `$exists`
 - `$contains`
+- `$icontains`
 
 ## Logical Filters
 

@@ -42,6 +42,10 @@ func validateFilterExpression(filter *types.FilterExpression, validator types.Fi
 		if validator.IsContainsCheckable(filter.Field) {
 			return nil
 		}
+	case types.FilterIContains:
+		if validator.IsIContainsCheckable(filter.Field) {
+			return nil
+		}
 	}
 
 	return fmt.Errorf("invalid filter on field %q", filter.Field)

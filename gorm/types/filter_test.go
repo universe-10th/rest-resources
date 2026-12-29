@@ -37,8 +37,14 @@ func TestFilterValidatorUsesModelFields(t *testing.T) {
 	if !validator.IsContainsCheckable("name") {
 		t.Fatal("expected string field to be contains-checkable")
 	}
+	if !validator.IsIContainsCheckable("name") {
+		t.Fatal("expected string field to be icontains-checkable")
+	}
 	if validator.IsContainsCheckable("price") {
 		t.Fatal("expected int field to not be contains-checkable")
+	}
+	if validator.IsIContainsCheckable("price") {
+		t.Fatal("expected int field to not be icontains-checkable")
 	}
 	if !validator.IsNullCheckable("note") {
 		t.Fatal("expected pointer field to be null-checkable")

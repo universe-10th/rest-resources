@@ -703,6 +703,10 @@ func (v fieldValidator) IsContainsCheckable(field string) bool {
 	return dereferenceType(structField.Type).Kind() == reflect.String
 }
 
+func (v fieldValidator) IsIContainsCheckable(field string) bool {
+	return v.IsContainsCheckable(field)
+}
+
 func (v fieldValidator) IsSortable(field string, orderType types.OrderType) bool {
 	if orderType != types.Asc && orderType != types.Desc {
 		return false
@@ -849,6 +853,10 @@ func validateFilterExpression(filter *types.FilterExpression, validator types.Fi
 	case types.FilterContains:
 		if !validator.IsContainsCheckable(filter.Field) {
 			return fmt.Errorf("filter field %q is not contains-checkable", filter.Field)
+		}
+	case types.FilterIContains:
+		if !validator.IsIContainsCheckable(filter.Field) {
+			return fmt.Errorf("filter field %q is not icontains-checkable", filter.Field)
 		}
 	default:
 		return fmt.Errorf("unsupported filter operator %q", filter.Operator)

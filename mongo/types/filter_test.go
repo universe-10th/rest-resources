@@ -40,6 +40,9 @@ func TestFilterValidatorUsesDocumentFields(t *testing.T) {
 	if !validator.IsContainsCheckable("name") {
 		t.Fatal("expected string field to be contains-checkable")
 	}
+	if !validator.IsIContainsCheckable("name") {
+		t.Fatal("expected string field to be icontains-checkable")
+	}
 	if !validator.IsNullCheckable("note") {
 		t.Fatal("expected pointer field to be null-checkable")
 	}

@@ -31,6 +31,10 @@ func (v filterTestValidator) IsContainsCheckable(field string) bool {
 	return v.containsFields[field]
 }
 
+func (v filterTestValidator) IsIContainsCheckable(field string) bool {
+	return v.containsFields[field]
+}
+
 func (v filterTestValidator) IsSortable(field string) bool {
 	return v.sortableFields[field]
 }

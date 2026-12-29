@@ -28,7 +28,8 @@ import (
  *        | {field: {cmp: value}} <--- comparing a field to a value
  *        | {field: {"$null": true|false}} <--- testing whether the field is null
  *        | {field: {"$exists": true|false}} <--- testing whether the field exists.
- *        | {field: {"$contains": string}} <--- testing for text containment
+ *        | {field: {"$contains": string}} <--- testing for text containment (case-sensitive)
+ *        | {field: {"$icontains": string}} <--- testing for text containment (case-insensitive)
  *
  * This is NOT extensive in what the useful filters might imply, but these are the only
  * ones we will support today.
@@ -76,6 +77,10 @@ type FilterValidator interface {
 	// IsContainsCheckable takes the name of a field and tells whether it is valid (for
 	// the current filtering) for a $contains check (i.e. a string field).
 	IsContainsCheckable(field string) bool
+
+	// IsIContainsCheckable takes the name of a field and tells whether it is valid (for
+	// the current filtering) for an $icontains check (i.e. a string field).
+	IsIContainsCheckable(field string) bool
 }
 
 // The FilterSource interface is an object that produces a valid instance of FilterSerializer
@@ -131,6 +136,9 @@ const (
 
 	// FilterContains checks whether a field contains text.
 	FilterContains FilterOperator = operatorContains
+
+	// FilterIContains checks whether a field contains text (case-insensitive).
+	FilterIContains FilterOperator = operatorIContains
 )
 
 // FilterExpression is the database-neutral DSL produced by FilterParser.
@@ -358,6 +366,17 @@ func (p FilterParser) parseFieldFilter(field string, raw any) (FilterExpression,
 			}
 
 			return FilterExpression{Operator: FilterContains, Field: field, Value: stringValue}, nil
+		case operator == operatorIContains:
+			stringValue, ok := value.(string)
+			if !ok {
+				return FilterExpression{}, fmt.Errorf("%s filter on field %q must be string", operatorIContains, field)
+			}
+
+			if !p.validator.IsContainsCheckable(field) {
+				return FilterExpression{}, fmt.Errorf("%s filter on field %q is not allowed", operatorIContains, field)
+			}
+
+			return FilterExpression{Operator: FilterIContains, Field: field, Value: stringValue}, nil
 		default:
 			return FilterExpression{}, fmt.Errorf("unsupported filter operator %q on field %q", operator, field)
 		}
@@ -380,19 +399,20 @@ func isComparisonOperator(operator string) bool {
 }
 
 const (
-	operatorNone     = "$none"
-	operatorAnd      = "$and"
-	operatorOr       = "$or"
-	operatorNot      = "$not"
-	operatorLT       = "$lt"
-	operatorLTE      = "$lte"
-	operatorGT       = "$gt"
-	operatorGTE      = "$gte"
-	operatorEQ       = "$eq"
-	operatorNE       = "$ne"
-	operatorNull     = "$null"
-	operatorExists   = "$exists"
-	operatorContains = "$contains"
+	operatorNone      = "$none"
+	operatorAnd       = "$and"
+	operatorOr        = "$or"
+	operatorNot       = "$not"
+	operatorLT        = "$lt"
+	operatorLTE       = "$lte"
+	operatorGT        = "$gt"
+	operatorGTE       = "$gte"
+	operatorEQ        = "$eq"
+	operatorNE        = "$ne"
+	operatorNull      = "$null"
+	operatorExists    = "$exists"
+	operatorContains  = "$contains"
+	operatorIContains = "$icontains"
 )
 
 var filterFieldPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_]*$`)

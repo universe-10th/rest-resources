@@ -83,6 +83,11 @@ func (v FilterValidator) IsContainsCheckable(filter string) bool {
 	return dereferenceType(field.Type).Kind() == reflect.String
 }
 
+// IsIContainsCheckable reports whether filter is a string field (case-insensitive).
+func (v FilterValidator) IsIContainsCheckable(filter string) bool {
+	return v.IsContainsCheckable(filter)
+}
+
 // FilterSerializer serializes parsed filters into GORM SQL predicate strings.
 type FilterSerializer struct {
 	mapping *resourcetypes.FieldsMapping
@@ -148,6 +153,17 @@ func (s FilterSerializer) Serialize(filter resourcetypes.FilterExpression) strin
 			"%s LIKE %s ESCAPE '\\'",
 			quoteIdentifier(storageName),
 			sqlLiteral("%"+escapeLike(fmt.Sprint(filter.Value))+"%"),
+		)
+	case resourcetypes.FilterIContains:
+		storageName := resourcetypes.StorageForJSON(s.mapping, filter.Field)
+		if storageName == "" {
+			return ""
+		}
+
+		return fmt.Sprintf(
+			"LOWER(%s) LIKE %s ESCAPE '\\'",
+			quoteIdentifier(storageName),
+			sqlLiteral("%"+escapeLike(strings.ToLower(fmt.Sprint(filter.Value)))+"%"),
 		)
 	default:
 		return ""
